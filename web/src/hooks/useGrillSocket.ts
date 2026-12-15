@@ -7,7 +7,7 @@ import {
   ServerMessage,
 } from "../types";
 
-export interface UseGrillVoice {
+export interface UseGrillWithVoice {
   connected: boolean;
   snapshot: DaemonSnapshot | null;
   liveTranscript: string;
@@ -20,7 +20,7 @@ export interface UseGrillVoice {
   unlockAudio: () => Promise<void>;
 }
 
-export function useGrillSocket(): UseGrillVoice {
+export function useGrillSocket(): UseGrillWithVoice {
   const [connected, setConnected] = useState(false);
   const [snapshot, setSnapshot] = useState<DaemonSnapshot | null>(null);
   const [liveTranscript, setLiveTranscript] = useState("");
@@ -171,8 +171,8 @@ export function useGrillSocket(): UseGrillVoice {
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: snapshot?.active_round
-        ? `Round ${snapshot.active_round.request.round_number} — grill-voice`
-        : "grill-voice",
+        ? `Round ${snapshot.active_round.request.round_number} — grill-with-voice`
+        : "grill-with-voice",
       artist: "Local Voice Grilling",
     });
 

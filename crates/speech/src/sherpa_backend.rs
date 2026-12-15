@@ -47,7 +47,7 @@ impl ParakeetSttEngine {
         let dir = model_path(models_dir, spec);
         if !dir.exists() {
             bail!(
-                "STT model '{}' is not installed. Run `grill-voice models pull {}`",
+                "STT model '{}' is not installed. Run `grill-with-voice models pull {}`",
                 cfg.stt_model,
                 cfg.stt_model
             );
@@ -185,7 +185,7 @@ impl NemotronStreamingSttEngine {
         let dir = model_path(models_dir, spec);
         if !dir.exists() {
             bail!(
-                "STT model '{}' is not installed. Run `grill-voice models pull {}`",
+                "STT model '{}' is not installed. Run `grill-with-voice models pull {}`",
                 cfg.stt_model,
                 cfg.stt_model
             );
@@ -309,7 +309,7 @@ impl KokoroTtsEngine {
         let dir = model_path(models_dir, spec);
         if !dir.exists() {
             bail!(
-                "TTS model '{}' is not installed. Run `grill-voice models pull {}`",
+                "TTS model '{}' is not installed. Run `grill-with-voice models pull {}`",
                 cfg.tts_model,
                 cfg.tts_model
             );
@@ -322,7 +322,7 @@ impl KokoroTtsEngine {
                 voices: Some(resolve_file(&dir, &["voices.bin"])?),
                 tokens: Some(resolve_file(&dir, &["tokens.txt"])?),
                 lexicon: Some(resolve_file(&dir, &["lexicon-en-us.txt"]).context(
-                    "Kokoro lexicon missing. Run `grill-voice models pull kokoro-en-v0_19`",
+                    "Kokoro lexicon missing. Run `grill-with-voice models pull kokoro-en-v0_19`",
                 )?),
                 length_scale: 1.0,
                 ..Default::default()

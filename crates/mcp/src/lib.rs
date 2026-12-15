@@ -1,4 +1,4 @@
-use grill_voice_protocol::{
+use grill_with_voice_protocol::{
     GrillRoundRequest, GrillRoundResponse, GrillStatusRequest, RoundStatus,
 };
 use rmcp::handler::server::wrapper::Parameters;
@@ -7,12 +7,12 @@ use rmcp::transport::stdio;
 use rmcp::{ErrorData as McpError, ServiceExt, tool, tool_router};
 
 #[derive(Clone)]
-pub struct GrillVoiceMcpServer {
+pub struct GrillWithVoiceMcpServer {
     daemon_url: String,
     http: reqwest::Client,
 }
 
-impl GrillVoiceMcpServer {
+impl GrillWithVoiceMcpServer {
     pub fn new(daemon_url: String) -> Self {
         Self {
             daemon_url: daemon_url.trim_end_matches('/').to_string(),
@@ -25,7 +25,7 @@ impl GrillVoiceMcpServer {
 }
 
 #[tool_router(server_handler)]
-impl GrillVoiceMcpServer {
+impl GrillWithVoiceMcpServer {
     #[tool(
         description = "Present a complete /grilling frontier round to the user via local voice conversation mode. Blocks until the user answers all questions via voice or tap, or returns status='fallback_to_text' immediately if voice mode is offline/paused."
     )]
@@ -54,7 +54,7 @@ impl GrillVoiceMcpServer {
                 }
             }
             Err(err) => {
-                tracing::debug!(?err, "grill-voice daemon unreachable; falling back to text");
+                tracing::debug!(?err, "grill-with-voice daemon unreachable; falling back to text");
                 GrillRoundResponse {
                     status: RoundStatus::FallbackToText,
                     answers: vec![],
@@ -91,8 +91,8 @@ impl GrillVoiceMcpServer {
 }
 
 pub async fn run_stdio_server(daemon_url: String) -> anyhow::Result<()> {
-    tracing::info!(daemon_url = %daemon_url, "starting grill-voice MCP stdio server");
-    let service = GrillVoiceMcpServer::new(daemon_url)
+    tracing::info!(daemon_url = %daemon_url, "starting grill-with-voice MCP stdio server");
+    let service = GrillWithVoiceMcpServer::new(daemon_url)
         .serve(stdio())
         .await?;
     service.waiting().await?;

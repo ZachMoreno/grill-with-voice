@@ -98,7 +98,7 @@ pub async fn check(State(guard): State<Arc<HostGuard>>, req: Request, next: Next
         tracing::warn!("refused request for a host that is not allowed");
         return (
             StatusCode::MISDIRECTED_REQUEST,
-            "grill-voice does not answer to this hostname. Add it with --allow-host or allowed_hosts.",
+            "grill-with-voice does not answer to this hostname. Add it with --allow-host or allowed_hosts.",
         )
             .into_response();
     };

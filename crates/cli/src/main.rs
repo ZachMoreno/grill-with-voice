@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
-use grill_voice_speech::SpeechRuntime;
-use grill_voice_speech::config::VoiceConfig;
-use grill_voice_speech::registry::{
+use grill_with_voice_speech::SpeechRuntime;
+use grill_with_voice_speech::config::VoiceConfig;
+use grill_with_voice_speech::registry::{
     DEFAULT_MODEL_IDS, MODEL_REGISTRY, download_model, is_installed,
 };
 use std::sync::Arc;
@@ -9,7 +9,7 @@ use tracing_subscriber::EnvFilter;
 
 #[derive(Parser)]
 #[command(
-    name = "grill-voice",
+    name = "grill-with-voice",
     version,
     about = "Local-first voice conversation mode for /grilling and /wayfinder"
 )]
@@ -42,7 +42,7 @@ enum Commands {
         #[arg(long = "allow-host", value_name = "HOST")]
         allow_hosts: Vec<String>,
     },
-    /// Run the MCP stdio server (configure your coding harness to invoke `grill-voice mcp`)
+    /// Run the MCP stdio server (configure your coding harness to invoke `grill-with-voice mcp`)
     Mcp {
         /// URL of the running local voice daemon
         #[arg(long, default_value = "http://127.0.0.1:4190")]
@@ -53,7 +53,7 @@ enum Commands {
         #[command(subcommand)]
         action: ModelAction,
     },
-    /// Initialize ~/.config/grill-voice/config.toml and print MCP setup snippet
+    /// Initialize ~/.config/grill-with-voice/config.toml and print MCP setup snippet
     Init,
 }
 
@@ -70,7 +70,7 @@ enum ModelAction {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    // Always log to stderr so `grill-voice mcp` keeps stdout clean for JSON-RPC.
+    // Always log to stderr so `grill-with-voice mcp` keeps stdout clean for JSON-RPC.
     tracing_subscriber::fmt()
         .with_writer(std::io::stderr)
         .with_env_filter(
@@ -104,10 +104,10 @@ async fn main() -> anyhow::Result<()> {
             }
             cfg.allowed_hosts.extend(allow_hosts);
             let speech = Arc::new(SpeechRuntime::initialize(&cfg, mock)?);
-            grill_voice_daemon::run_server(&cfg.bind_addr, &cfg.allowed_hosts, speech).await?;
+            grill_with_voice_daemon::run_server(&cfg.bind_addr, &cfg.allowed_hosts, speech).await?;
         }
         Commands::Mcp { daemon_url } => {
-            grill_voice_mcp::run_stdio_server(daemon_url).await?;
+            grill_with_voice_mcp::run_stdio_server(daemon_url).await?;
         }
         Commands::Models { action } => {
             let models_dir = VoiceConfig::models_dir()?;
@@ -153,13 +153,13 @@ async fn main() -> anyhow::Result<()> {
             let saved = cfg.save()?;
             let exe = std::env::current_exe()
                 .map(|p| p.display().to_string())
-                .unwrap_or_else(|_| "grill-voice".to_string());
+                .unwrap_or_else(|_| "grill-with-voice".to_string());
 
             println!("Saved config: {}\n", saved.display());
             println!("Add this MCP server entry to Claude Code, Cursor, Codex, or OpenCode:\n");
             let snippet = serde_json::json!({
                 "mcpServers": {
-                    "grill-voice": {
+                    "grill-with-voice": {
                         "command": exe,
                         "args": ["mcp"]
                     }
@@ -168,8 +168,8 @@ async fn main() -> anyhow::Result<()> {
             println!("{}", serde_json::to_string_pretty(&snippet)?);
             println!("\nNext steps:");
             println!("  1. Copy skill/grilling-voice/SKILL.md into your agent skills folder.");
-            println!("  2. Pull models: grill-voice models pull defaults");
-            println!("  3. Start daemon: grill-voice serve");
+            println!("  2. Pull models: grill-with-voice models pull defaults");
+            println!("  3. Start daemon: grill-with-voice serve");
         }
     }
 

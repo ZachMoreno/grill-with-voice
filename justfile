@@ -14,7 +14,7 @@ build-mock: build-web
 
 # Export TypeScript bindings from Rust protocol crate via ts-rs
 export-types:
-    cargo test -p grill-voice-protocol export_bindings
+    cargo test -p grill-with-voice-protocol export_bindings
 
 # Run daemon in mock speech mode (no model downloads needed)
 dev-daemon:

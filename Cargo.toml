@@ -43,7 +43,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 ts-rs = { version = "11.0", features = ["serde-compat"] }
 uuid = { version = "1.16", features = ["v4", "serde"] }
 
-grill-voice-protocol = { path = "crates/protocol" }
-grill-voice-speech = { path = "crates/speech" }
-grill-voice-daemon = { path = "crates/daemon" }
-grill-voice-mcp = { path = "crates/mcp" }
+grill-with-voice-protocol = { path = "crates/protocol" }
+grill-with-voice-speech = { path = "crates/speech" }
+grill-with-voice-daemon = { path = "crates/daemon" }
+grill-with-voice-mcp = { path = "crates/mcp" }

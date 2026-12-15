@@ -1,6 +1,6 @@
 ---
 name: grilling-voice
-description: Conversational voice mode bridge for /grilling, /wayfinder, /grill-me, and /grill-with-docs via the grill-voice MCP server.
+description: Conversational voice mode bridge for /grilling, /wayfinder, /grill-me, and /grill-with-docs via the grill-with-voice MCP server.
 ---
 
 # Grilling Voice Bridge

@@ -7,13 +7,13 @@ use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::{SinkExt, StreamExt};
-use grill_voice_protocol::{
+use grill_with_voice_protocol::{
     BINARY_FRAME_PCM_F32, ClientMessage, EarconKind, GrillAnswer, GrillOption, GrillQuestion,
     GrillRoundRequest, GrillRoundResponse, GrillStatusRequest, PlaybackState, Recommendation,
     RoundStatus, ServerMessage,
 };
-use grill_voice_speech::sentence::{VoiceCommand, detect_local_command};
-use grill_voice_speech::traits::TranscriptEvent;
+use grill_with_voice_speech::sentence::{VoiceCommand, detect_local_command};
+use grill_with_voice_speech::traits::TranscriptEvent;
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot};
 
@@ -30,7 +30,7 @@ pub fn build_router(state: Arc<DaemonState>) -> Router {
 }
 
 async fn health() -> impl IntoResponse {
-    Json(serde_json::json!({ "ok": true, "service": "grill-voice" }))
+    Json(serde_json::json!({ "ok": true, "service": "grill-with-voice" }))
 }
 
 async fn get_state(State(state): State<Arc<DaemonState>>) -> impl IntoResponse {

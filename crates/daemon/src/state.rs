@@ -1,9 +1,9 @@
-use grill_voice_protocol::{
+use grill_with_voice_protocol::{
     ActiveRoundView, BINARY_FRAME_PCM_F32, DaemonSnapshot, EarconKind, GrillAnswer,
     GrillQuestion, GrillRoundRequest, GrillRoundResponse, PlaybackState, RoundStatus, RuntimeInfo,
     ServerMessage,
 };
-use grill_voice_speech::SpeechRuntime;
+use grill_with_voice_speech::SpeechRuntime;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::{RwLock, broadcast, mpsc, oneshot};

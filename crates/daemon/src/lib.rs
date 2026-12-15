@@ -4,7 +4,7 @@ pub mod routes;
 pub mod state;
 
 use anyhow::Context;
-use grill_voice_speech::SpeechRuntime;
+use grill_with_voice_speech::SpeechRuntime;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::net::TcpListener;
@@ -25,8 +25,8 @@ pub async fn run_server(
         .with_context(|| format!("invalid bind address '{bind_addr}'"))?;
     let listener = TcpListener::bind(addr).await?;
 
-    tracing::info!("grill-voice daemon listening on http://{addr}");
-    eprintln!("grill-voice daemon listening on http://{addr}");
+    tracing::info!("grill-with-voice daemon listening on http://{addr}");
+    eprintln!("grill-with-voice daemon listening on http://{addr}");
     axum::serve(listener, app).await?;
     Ok(())
 }
