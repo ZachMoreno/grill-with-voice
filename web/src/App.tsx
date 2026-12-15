@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { MarkdownView } from "./components/MarkdownView";
+import { SpeechPickers } from "./components/SpeechPickers";
 import { VoiceOrb } from "./components/VoiceOrb";
 import { useGrillSocket } from "./hooks/useGrillSocket";
 
@@ -67,7 +68,7 @@ export function App() {
       onClick={() => void ensureAudio()}
     >
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/90 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-zinc-800/80 bg-zinc-950/90 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2.5">
           <span
             className={`h-2.5 w-2.5 rounded-full ${
@@ -77,12 +78,23 @@ export function App() {
           <span className="font-mono text-sm font-semibold tracking-tight">
             grill-with-voice
           </span>
-          {snapshot?.runtime && (
-            <span className="hidden rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 font-mono text-[11px] text-zinc-400 sm:inline">
-              {snapshot.runtime.stt_model} · {snapshot.runtime.tts_voice}
+          {snapshot?.runtime.mock_mode && (
+            <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 font-mono text-[11px] text-zinc-400">
+              mock
             </span>
           )}
         </div>
+
+        {/* Pickers drop to their own row on phones */}
+        {snapshot?.runtime && (
+          <div className="order-last w-full min-w-0 sm:order-none sm:ml-auto sm:w-auto">
+            <SpeechPickers
+              runtime={snapshot.runtime}
+              disabled={!connected}
+              send={send}
+            />
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           <button

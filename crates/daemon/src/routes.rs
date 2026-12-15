@@ -269,6 +269,12 @@ async fn handle_client_message(
             }
             state.broadcast_snapshot().await;
         }
+        ClientMessage::SetSttModel { model_id } => {
+            state.change_stt_model(model_id).await;
+        }
+        ClientMessage::SetTtsVoice { voice } => {
+            state.change_voice(&voice).await;
+        }
         ClientMessage::Replay { options_only } => {
             state.speak_current_question(options_only).await;
         }
@@ -430,7 +436,7 @@ async fn handle_client_message(
             let (pcm_tx, pcm_rx) = mpsc::channel::<Vec<f32>>(64);
             let (events_tx, mut events_rx) = mpsc::channel::<TranscriptEvent>(32);
 
-            let stt = Arc::clone(&state.speech.stt);
+            let stt = state.speech.stt();
             tokio::spawn(async move {
                 if let Err(err) = stt.transcribe_stream(pcm_rx, events_tx).await {
                     tracing::error!(?err, "STT stream error");

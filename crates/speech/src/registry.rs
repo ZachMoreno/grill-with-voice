@@ -22,8 +22,11 @@ pub enum ArchiveFormat {
 #[derive(Debug, Clone)]
 pub struct ModelSpec {
     pub id: &'static str,
+    /// Short name for pickers
+    pub label: &'static str,
     pub kind: ModelKind,
     pub description: &'static str,
+    /// Download size
     pub approx_size_mb: u32,
     pub url: &'static str,
     pub format: ArchiveFormat,
@@ -34,54 +37,60 @@ pub struct ModelSpec {
 pub const MODEL_REGISTRY: &[ModelSpec] = &[
     ModelSpec {
         id: "parakeet-tdt-0.6b-v2",
+        label: "Parakeet v2 · English",
         kind: ModelKind::SttOffline,
         description: "NVIDIA Parakeet TDT 0.6B v2 (int8) — Top English accuracy with punctuation",
-        approx_size_mb: 650,
+        approx_size_mb: 460,
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
         format: ArchiveFormat::TarBz2,
         local_entry: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
     },
     ModelSpec {
         id: "parakeet-tdt-0.6b-v3",
+        label: "Parakeet v3 · 25 languages",
         kind: ModelKind::SttOffline,
         description: "NVIDIA Parakeet TDT 0.6B v3 (int8) — 25 European languages",
-        approx_size_mb: 650,
+        approx_size_mb: 466,
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
         format: ArchiveFormat::TarBz2,
         local_entry: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
     },
     ModelSpec {
         id: "nemotron-streaming-0.6b-560ms",
+        label: "Nemotron · live captions",
         kind: ModelKind::SttStreaming,
         description: "NVIDIA Nemotron Speech Streaming 0.6B (560ms chunks, int8) — Live streaming captions",
-        approx_size_mb: 650,
+        approx_size_mb: 443,
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25.tar.bz2",
         format: ArchiveFormat::TarBz2,
         local_entry: "sherpa-onnx-nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25",
     },
     ModelSpec {
         id: "nemotron-streaming-0.6b-160ms",
+        label: "Nemotron · fastest captions",
         kind: ModelKind::SttStreaming,
         description: "NVIDIA Nemotron Speech Streaming 0.6B (160ms chunks, int8) — Ultra-low latency streaming",
-        approx_size_mb: 650,
+        approx_size_mb: 443,
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemotron-speech-streaming-en-0.6b-160ms-int8-2026-04-25.tar.bz2",
         format: ArchiveFormat::TarBz2,
         local_entry: "sherpa-onnx-nemotron-speech-streaming-en-0.6b-160ms-int8-2026-04-25",
     },
     ModelSpec {
         id: "kokoro-en-v0_19",
+        label: "Kokoro · English",
         kind: ModelKind::Tts,
         description: "Kokoro English v0.19 (11 voices, 24kHz, Apache-2.0)",
-        approx_size_mb: 345,
+        approx_size_mb: 305,
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2",
         format: ArchiveFormat::TarBz2,
         local_entry: "kokoro-en-v0_19",
     },
     ModelSpec {
         id: "silero-vad",
+        label: "Silero VAD",
         kind: ModelKind::Vad,
         description: "Silero VAD ONNX — Voice activity detection & chunk segmentation",
-        approx_size_mb: 2,
+        approx_size_mb: 1,
         url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
         format: ArchiveFormat::SingleFile,
         local_entry: "silero_vad.onnx",
@@ -94,22 +103,45 @@ pub const DEFAULT_MODEL_IDS: &[&str] = &[
     "silero-vad",
 ];
 
-/// Named speaker IDs bundled in `kokoro-en-v0_19`.
+pub fn stt_models() -> impl Iterator<Item = &'static ModelSpec> {
+    MODEL_REGISTRY
+        .iter()
+        .filter(|m| matches!(m.kind, ModelKind::SttOffline | ModelKind::SttStreaming))
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct VoiceSpec {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub group: &'static str,
+}
+
+const fn voice(id: &'static str, label: &'static str, group: &'static str) -> VoiceSpec {
+    VoiceSpec { id, label, group }
+}
+
+/// Voices bundled in `kokoro-en-v0_19`. A voice's position is its sherpa-onnx speaker ID.
+pub const KOKORO_VOICES: &[VoiceSpec] = &[
+    voice("af", "Bella + Sarah blend", "American, female"),
+    voice("af_bella", "Bella", "American, female"),
+    voice("af_nicole", "Nicole", "American, female"),
+    voice("af_sarah", "Sarah", "American, female"),
+    voice("af_sky", "Sky", "American, female"),
+    voice("am_adam", "Adam", "American, male"),
+    voice("am_michael", "Michael", "American, male"),
+    voice("bf_emma", "Emma", "British, female"),
+    voice("bf_isabella", "Isabella", "British, female"),
+    voice("bm_george", "George", "British, male"),
+    voice("bm_lewis", "Lewis", "British, male"),
+];
+
+/// A voice's speaker ID. Also takes a bare number; anything else falls back to Bella.
 pub fn kokoro_speaker_id(voice_name: &str) -> i32 {
-    match voice_name {
-        "af" => 0,
-        "af_bella" => 1,
-        "af_nicole" => 2,
-        "af_sarah" => 3,
-        "af_sky" => 4,
-        "am_adam" => 5,
-        "am_michael" => 6,
-        "bf_emma" => 7,
-        "bf_isabella" => 8,
-        "bm_george" => 9,
-        "bm_lewis" => 10,
-        other => other.parse::<i32>().unwrap_or(1),
-    }
+    KOKORO_VOICES
+        .iter()
+        .position(|v| v.id == voice_name)
+        .map(|i| i as i32)
+        .unwrap_or_else(|| voice_name.parse().unwrap_or(1))
 }
 
 /// Files a model needs beyond its archive, fetched into the model's directory.
@@ -124,6 +156,14 @@ pub fn extra_files(id: &str) -> &'static [(&'static str, &'static str)] {
     }
 }
 
+fn http_client() -> reqwest::Result<reqwest::Client> {
+    reqwest::Client::builder()
+        .user_agent("grill-with-voice/0.1")
+        // A stalled download must fail rather than hang.
+        .read_timeout(std::time::Duration::from_secs(60))
+        .build()
+}
+
 async fn fetch_extra_files(target: &Path, id: &str) -> anyhow::Result<()> {
     for (url, name) in extra_files(id) {
         let dest = target.join(name);
@@ -131,9 +171,7 @@ async fn fetch_extra_files(target: &Path, id: &str) -> anyhow::Result<()> {
             continue;
         }
         tracing::info!(model = id, url, "downloading extra file");
-        let bytes = reqwest::Client::builder()
-            .user_agent("grill-with-voice/0.1")
-            .build()?
+        let bytes = http_client()?
             .get(*url)
             .send()
             .await?
@@ -163,7 +201,12 @@ pub fn is_installed(models_dir: &Path, spec: &ModelSpec) -> bool {
             .all(|(_, name)| path.join(name).exists())
 }
 
-pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathBuf> {
+/// Downloads and unpacks a model, reporting whole percentages as they change.
+pub async fn download_model(
+    models_dir: &Path,
+    id: &str,
+    on_percent: impl Fn(u8),
+) -> anyhow::Result<PathBuf> {
     let spec = find_model(id)
         .with_context(|| format!("unknown model id '{id}'. Run `grill-with-voice models list`"))?;
 
@@ -176,10 +219,7 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
     }
 
     tracing::info!(model = spec.id, url = spec.url, "downloading model");
-    let client = reqwest::Client::builder()
-        .user_agent("grill-with-voice/0.1")
-        .build()?;
-    let resp = client.get(spec.url).send().await?.error_for_status()?;
+    let resp = http_client()?.get(spec.url).send().await?.error_for_status()?;
     let total_bytes = resp.content_length();
 
     let tmp_path = models_dir.join(format!(".{}.download", spec.id));
@@ -187,11 +227,19 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
     let mut stream = resp.bytes_stream();
     let mut downloaded: u64 = 0;
     let mut last_logged_mb: u64 = 0;
+    let mut last_percent: u8 = 0;
 
     while let Some(chunk) = stream.next().await {
         let bytes = chunk?;
         file.write_all(&bytes)?;
         downloaded += bytes.len() as u64;
+        if let Some(total) = total_bytes.filter(|t| *t > 0) {
+            let percent = (downloaded * 100 / total).min(100) as u8;
+            if percent != last_percent {
+                last_percent = percent;
+                on_percent(percent);
+            }
+        }
         let mb = downloaded / (1024 * 1024);
         if mb >= last_logged_mb + 25 {
             last_logged_mb = mb;
@@ -216,13 +264,25 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
         }
         ArchiveFormat::TarBz2 => {
             eprintln!("  [{}] extracting archive...", spec.id);
-            let models_dir_owned = models_dir.to_path_buf();
+            // Unpack beside the target and move it into place, so an interrupted
+            // extraction never looks like an installed model.
+            let unpack_dir = models_dir.join(format!(".{}.unpack", spec.id));
+            let unpacked = unpack_dir.join(spec.local_entry);
+            let target_owned = target.clone();
             let tmp_owned = tmp_path.clone();
             tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
                 let f = std::fs::File::open(&tmp_owned)?;
                 let decoder = BzDecoder::new(f);
                 let mut archive = Archive::new(decoder);
-                archive.unpack(&models_dir_owned)?;
+                if unpack_dir.exists() {
+                    std::fs::remove_dir_all(&unpack_dir)?;
+                }
+                std::fs::create_dir_all(&unpack_dir)?;
+                archive.unpack(&unpack_dir)?;
+                if unpacked.exists() {
+                    std::fs::rename(&unpacked, &target_owned)?;
+                }
+                std::fs::remove_dir_all(&unpack_dir)?;
                 Ok(())
             })
             .await??;
@@ -242,4 +302,18 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
     }
 
     Ok(target)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn voice_positions_are_speaker_ids() {
+        assert_eq!(kokoro_speaker_id("af"), 0);
+        assert_eq!(kokoro_speaker_id("am_michael"), 6);
+        assert_eq!(kokoro_speaker_id("bm_lewis"), 10);
+        assert_eq!(kokoro_speaker_id("4"), 4);
+        assert_eq!(kokoro_speaker_id("nobody"), 1);
+    }
 }

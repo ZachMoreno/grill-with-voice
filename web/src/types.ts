@@ -53,6 +53,28 @@ export interface RuntimeInfo {
   tts_voice: string;
   tts_sample_rate: number;
   mock_mode: boolean;
+  stt_options: SttModelOption[];
+  voice_options: VoiceOption[];
+  stt_change?: SttChange | null;
+}
+
+export interface SttModelOption {
+  id: string;
+  label: string;
+  installed: boolean;
+  download_mb: number;
+}
+
+export interface VoiceOption {
+  id: string;
+  label: string;
+  group: string;
+}
+
+export interface SttChange {
+  model_id: string;
+  /** Null once the model is being loaded. */
+  download_percent?: number | null;
 }
 
 export interface DaemonSnapshot {
@@ -111,4 +133,6 @@ export type ClientMessage =
   | { type: "submit_round" }
   | { type: "cancel_round" }
   | { type: "set_voice_enabled"; enabled: boolean }
+  | { type: "set_stt_model"; model_id: string }
+  | { type: "set_tts_voice"; voice: string }
   | { type: "ping" };
