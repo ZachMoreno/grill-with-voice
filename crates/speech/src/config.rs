@@ -29,6 +29,11 @@ pub struct VoiceConfig {
     /// Silero VAD speech threshold (0.0 .. 1.0)
     #[serde(default = "default_vad_threshold")]
     pub vad_threshold: f32,
+    /// Extra hostnames the daemon answers to besides loopback names, such as a
+    /// Tailscale Serve name or a local HTTPS proxy's name. Requests carrying any
+    /// other `Host` are refused, which stops DNS rebinding.
+    #[serde(default)]
+    pub allowed_hosts: Vec<String>,
 }
 
 fn default_bind_addr() -> String {
@@ -67,6 +72,7 @@ impl Default for VoiceConfig {
             provider: default_provider(),
             num_threads: default_num_threads(),
             vad_threshold: default_vad_threshold(),
+            allowed_hosts: Vec::new(),
         }
     }
 }

@@ -112,6 +112,41 @@ pub fn kokoro_speaker_id(voice_name: &str) -> i32 {
     }
 }
 
+/// Files a model needs beyond its archive, fetched into the model's directory.
+/// sherpa-onnx >= 2.0 no longer phonemizes with espeak-ng, so Kokoro needs a lexicon.
+pub fn extra_files(id: &str) -> &'static [(&'static str, &'static str)] {
+    match id {
+        "kokoro-en-v0_19" => &[(
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt",
+            "lexicon-en-us.txt",
+        )],
+        _ => &[],
+    }
+}
+
+async fn fetch_extra_files(target: &Path, id: &str) -> anyhow::Result<()> {
+    for (url, name) in extra_files(id) {
+        let dest = target.join(name);
+        if dest.exists() {
+            continue;
+        }
+        tracing::info!(model = id, url, "downloading extra file");
+        let bytes = reqwest::Client::builder()
+            .user_agent("grill-voice/0.1")
+            .build()?
+            .get(*url)
+            .send()
+            .await?
+            .error_for_status()?
+            .bytes()
+            .await?;
+        let tmp = target.join(format!(".{name}.download"));
+        std::fs::write(&tmp, &bytes)?;
+        std::fs::rename(&tmp, &dest)?;
+    }
+    Ok(())
+}
+
 pub fn find_model(id: &str) -> Option<&'static ModelSpec> {
     MODEL_REGISTRY.iter().find(|m| m.id == id)
 }
@@ -121,7 +156,11 @@ pub fn model_path(models_dir: &Path, spec: &ModelSpec) -> PathBuf {
 }
 
 pub fn is_installed(models_dir: &Path, spec: &ModelSpec) -> bool {
-    model_path(models_dir, spec).exists()
+    let path = model_path(models_dir, spec);
+    path.exists()
+        && extra_files(spec.id)
+            .iter()
+            .all(|(_, name)| path.join(name).exists())
 }
 
 pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathBuf> {
@@ -131,6 +170,7 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
     std::fs::create_dir_all(models_dir)?;
     let target = model_path(models_dir, spec);
     if target.exists() {
+        fetch_extra_files(&target, spec.id).await?;
         tracing::info!(model = spec.id, path = %target.display(), "model already installed");
         return Ok(target);
     }
@@ -188,6 +228,10 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
             .await??;
             let _ = std::fs::remove_file(&tmp_path);
         }
+    }
+
+    if target.exists() {
+        fetch_extra_files(&target, spec.id).await?;
     }
 
     if !target.exists() {

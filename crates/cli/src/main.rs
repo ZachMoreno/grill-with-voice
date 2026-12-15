@@ -37,6 +37,10 @@ enum Commands {
         /// Run with zero-download mock speech engines for instant UI/MCP testing
         #[arg(long)]
         mock: bool,
+        /// Also answer to this hostname (repeatable), e.g. a Tailscale Serve or
+        /// local HTTPS proxy name. Loopback names are always allowed.
+        #[arg(long = "allow-host", value_name = "HOST")]
+        allow_hosts: Vec<String>,
     },
     /// Run the MCP stdio server (configure your coding harness to invoke `grill-voice mcp`)
     Mcp {
@@ -83,6 +87,7 @@ async fn main() -> anyhow::Result<()> {
             tts,
             voice,
             mock,
+            allow_hosts,
         } => {
             let mut cfg = VoiceConfig::load_or_default()?;
             if let Some(b) = bind {
@@ -97,8 +102,9 @@ async fn main() -> anyhow::Result<()> {
             if let Some(v) = voice {
                 cfg.tts_voice = v;
             }
+            cfg.allowed_hosts.extend(allow_hosts);
             let speech = Arc::new(SpeechRuntime::initialize(&cfg, mock)?);
-            grill_voice_daemon::run_server(&cfg.bind_addr, speech).await?;
+            grill_voice_daemon::run_server(&cfg.bind_addr, &cfg.allowed_hosts, speech).await?;
         }
         Commands::Mcp { daemon_url } => {
             grill_voice_mcp::run_stdio_server(daemon_url).await?;

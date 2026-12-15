@@ -145,7 +145,7 @@ impl SttEngine for ParakeetSttEngine {
                     let mut pieces = Vec::new();
                     while !vad.is_empty() {
                         if let Some(seg) = vad.front() {
-                            let text = Self::decode_segment(&recognizer, &seg.samples);
+                            let text = Self::decode_segment(&recognizer, seg.samples());
                             if !text.is_empty() {
                                 pieces.push(text);
                             }
@@ -321,7 +321,9 @@ impl KokoroTtsEngine {
                 model: Some(resolve_file(&dir, &["model.onnx", "model.int8.onnx"])?),
                 voices: Some(resolve_file(&dir, &["voices.bin"])?),
                 tokens: Some(resolve_file(&dir, &["tokens.txt"])?),
-                data_dir: Some(dir.join("espeak-ng-data").to_string_lossy().into_owned()),
+                lexicon: Some(resolve_file(&dir, &["lexicon-en-us.txt"]).context(
+                    "Kokoro lexicon missing. Run `grill-voice models pull kokoro-en-v0_19`",
+                )?),
                 length_scale: 1.0,
                 ..Default::default()
             },
@@ -376,8 +378,17 @@ impl TtsEngine for KokoroTtsEngine {
             let tts = Arc::clone(&self.tts);
             let samples = tokio::task::spawn_blocking(move || -> anyhow::Result<Vec<f32>> {
                 let guard = tts.lock().map_err(|_| anyhow::anyhow!("TTS mutex poisoned"))?;
+                let gen_cfg = sherpa_onnx::GenerationConfig {
+                    sid: speaker_id,
+                    speed,
+                    ..Default::default()
+                };
                 let audio = guard
-                    .generate(&sentence, speaker_id, speed)
+                    .generate_with_config(
+                        &sentence,
+                        &gen_cfg,
+                        None::<fn(&[f32], f32) -> bool>,
+                    )
                     .context("Kokoro TTS generation failed")?;
                 Ok(audio.samples().to_vec())
             })

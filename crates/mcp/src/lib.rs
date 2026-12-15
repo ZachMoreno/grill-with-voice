@@ -2,7 +2,7 @@ use grill_voice_protocol::{
     GrillRoundRequest, GrillRoundResponse, GrillStatusRequest, RoundStatus,
 };
 use rmcp::handler::server::wrapper::Parameters;
-use rmcp::model::{CallToolResult, Content};
+use rmcp::model::{CallToolResult, ContentBlock as Content};
 use rmcp::transport::stdio;
 use rmcp::{ErrorData as McpError, ServiceExt, tool, tool_router};
 

@@ -16,7 +16,6 @@ use grill_voice_speech::sentence::{VoiceCommand, detect_local_command};
 use grill_voice_speech::traits::TranscriptEvent;
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot};
-use tower_http::cors::CorsLayer;
 
 pub fn build_router(state: Arc<DaemonState>) -> Router {
     Router::new()
@@ -27,7 +26,6 @@ pub fn build_router(state: Arc<DaemonState>) -> Router {
         .route("/api/demo", post(post_demo_round))
         .route("/ws", get(ws_upgrade))
         .fallback(static_handler)
-        .layer(CorsLayer::permissive())
         .with_state(state)
 }
 
@@ -513,14 +511,14 @@ async fn apply_final_transcript(state: &Arc<DaemonState>, question_id: &str, tex
             }
             VoiceCommand::AcceptRecommendation => {
                 let mut dummy = None;
-                Box::pin(handle_client_message(
+                boxed_handle_client_message(
                     ClientMessage::AcceptRecommendation {
                         question_id: question_id.to_string(),
                         advance: true,
                     },
                     state,
                     &mut dummy,
-                ))
+                )
                 .await;
             }
             VoiceCommand::NextQuestion => {
@@ -533,14 +531,14 @@ async fn apply_final_transcript(state: &Arc<DaemonState>, question_id: &str, tex
                 };
                 if let Some(idx) = next_idx {
                     let mut dummy = None;
-                    Box::pin(handle_client_message(
+                    boxed_handle_client_message(
                         ClientMessage::Navigate {
                             index: idx,
                             speak: true,
                         },
                         state,
                         &mut dummy,
-                    ))
+                    )
                     .await;
                 }
             }
@@ -554,27 +552,27 @@ async fn apply_final_transcript(state: &Arc<DaemonState>, question_id: &str, tex
                 };
                 if let Some(idx) = prev_idx {
                     let mut dummy = None;
-                    Box::pin(handle_client_message(
+                    boxed_handle_client_message(
                         ClientMessage::Navigate {
                             index: idx,
                             speak: true,
                         },
                         state,
                         &mut dummy,
-                    ))
+                    )
                     .await;
                 }
             }
             VoiceCommand::JumpToQuestion(idx) => {
                 let mut dummy = None;
-                Box::pin(handle_client_message(
+                boxed_handle_client_message(
                     ClientMessage::Navigate {
                         index: idx,
                         speak: true,
                     },
                     state,
                     &mut dummy,
-                ))
+                )
                 .await;
             }
             VoiceCommand::SubmitRound => {
@@ -619,4 +617,14 @@ async fn apply_final_transcript(state: &Arc<DaemonState>, question_id: &str, tex
     if should_speak_next {
         state.speak_current_question(false).await;
     }
+}
+
+/// Recursion from voice commands back into `handle_client_message` goes through a
+/// `dyn Future + Send` box so the compiler can prove the spawned task is `Send`.
+fn boxed_handle_client_message<'a>(
+    msg: ClientMessage,
+    state: &'a Arc<DaemonState>,
+    stt_session: &'a mut Option<ActiveSttSession>,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'a>> {
+    Box::pin(handle_client_message(msg, state, stt_session))
 }

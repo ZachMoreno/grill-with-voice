@@ -4,3 +4,5 @@
 /web/src/generated
 .DS_Store
 *.log
+*.tsbuildinfo
+crates/web/

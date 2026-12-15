@@ -60,7 +60,7 @@ export class AudioEngine {
     this.ttsSampleRate = sampleRate;
   }
 
-  public enqueuePcm(samples: Float32Array): void {
+  public enqueuePcm(samples: Float32Array<ArrayBuffer>): void {
     if (!this.ctx || samples.length === 0) return;
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();

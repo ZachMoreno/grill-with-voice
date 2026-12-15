@@ -9,8 +9,8 @@ Mobile browsers (Android Chrome, iOS Safari) only enable `navigator.mediaDevices
 If your workstation and phone are on the same Tailnet:
 
 ```bash
-# Terminal 1: start the local voice daemon
-grill-voice serve
+# Terminal 1: start the local voice daemon, allowing your Tailscale name
+grill-voice serve --allow-host <your-machine>.<your-tailnet>.ts.net
 
 # Terminal 2: expose over automatic Tailnet HTTPS
 tailscale serve https / http://127.0.0.1:4190
@@ -27,7 +27,7 @@ mkcert -install
 mkcert grill.local 192.168.1.50
 ```
 
-Run Caddy in front of `grill-voice`:
+Run `grill-voice serve --allow-host 192.168.1.50`, then Caddy in front of it:
 
 ```caddyfile
 https://192.168.1.50:8443 {
@@ -41,10 +41,11 @@ Install the `mkcert` root CA (`rootCA.pem`) on your mobile device so Chrome/Safa
 ## Option 3: Cloudflare Quick Tunnel (Temporary Dev Testing)
 
 ```bash
+grill-voice serve --allow-host <name>.trycloudflare.com
 cloudflared tunnel --url http://127.0.0.1:4190
 ```
 
-> Note: Public tunnels expose your local daemon URL while running—prefer Tailscale Serve or local LAN TLS for daily use.
+> **Warning:** a public tunnel lets anyone with the URL answer your rounds, and those answers reach your coding agent. Use it only for a short test, and prefer Tailscale Serve or local LAN TLS.
 
 ## Bluetooth Earbuds & Walking Mode
 
