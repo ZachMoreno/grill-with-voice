@@ -2,15 +2,18 @@ use crate::sentence::split_sentences;
 use crate::traits::{SttEngine, TranscriptEvent, TtsEngine};
 use async_trait::async_trait;
 use std::f32::consts::PI;
+use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
-pub struct MockSttEngine;
+pub struct MockSttEngine {
+    pub model_id: String,
+}
 
 #[async_trait]
 impl SttEngine for MockSttEngine {
     fn model_id(&self) -> &str {
-        "mock-stt"
+        &self.model_id
     }
 
     fn supports_streaming(&self) -> bool {
@@ -46,16 +49,26 @@ impl SttEngine for MockSttEngine {
     }
 }
 
-pub struct MockTtsEngine;
+pub struct MockTtsEngine {
+    pub model_id: String,
+    pub voice_name: String,
+}
 
 #[async_trait]
 impl TtsEngine for MockTtsEngine {
     fn model_id(&self) -> &str {
-        "mock-tts"
+        &self.model_id
     }
 
     fn voice_name(&self) -> &str {
-        "mock-chime"
+        &self.voice_name
+    }
+
+    fn with_voice(&self, voice: &str) -> Arc<dyn TtsEngine> {
+        Arc::new(Self {
+            model_id: self.model_id.clone(),
+            voice_name: voice.to_string(),
+        })
     }
 
     fn sample_rate(&self) -> u32 {

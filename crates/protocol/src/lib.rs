@@ -133,6 +133,37 @@ pub struct RuntimeInfo {
     pub tts_voice: String,
     pub tts_sample_rate: u32,
     pub mock_mode: bool,
+    /// Speech-to-text models the client can pick
+    pub stt_options: Vec<SttModelOption>,
+    /// Voices the client can pick
+    pub voice_options: Vec<VoiceOption>,
+    /// Set while another STT model is being downloaded or loaded
+    pub stt_change: Option<SttChange>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../web/src/generated/")]
+pub struct SttModelOption {
+    pub id: String,
+    pub label: String,
+    pub installed: bool,
+    pub download_mb: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../web/src/generated/")]
+pub struct VoiceOption {
+    pub id: String,
+    pub label: String,
+    pub group: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../web/src/generated/")]
+pub struct SttChange {
+    pub model_id: String,
+    /// Download progress; `None` once the model is being loaded
+    pub download_percent: Option<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -228,6 +259,13 @@ pub enum ClientMessage {
     CancelRound,
     SetVoiceEnabled {
         enabled: bool,
+    },
+    /// Switch the speech-to-text model, downloading it first if needed
+    SetSttModel {
+        model_id: String,
+    },
+    SetTtsVoice {
+        voice: String,
     },
     Ping,
 }

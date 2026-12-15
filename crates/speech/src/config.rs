@@ -103,6 +103,26 @@ impl VoiceConfig {
         Ok(cfg)
     }
 
+    /// Writes one setting into config.toml, keeping the user's other lines and comments.
+    pub fn persist(key: &str, value: &str) -> anyhow::Result<()> {
+        let path = Self::config_path()?;
+        let raw = match std::fs::read_to_string(&path) {
+            Ok(raw) => raw,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(err) => {
+                return Err(err)
+                    .with_context(|| format!("failed to read config at {}", path.display()));
+            }
+        };
+        let updated = set_key(&raw, key, value)
+            .with_context(|| format!("failed to parse TOML at {}", path.display()))?;
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&path, updated)
+            .with_context(|| format!("failed to write config at {}", path.display()))
+    }
+
     pub fn save(&self) -> anyhow::Result<PathBuf> {
         let path = Self::config_path()?;
         if let Some(parent) = path.parent() {
@@ -111,5 +131,28 @@ impl VoiceConfig {
         let serialized = toml::to_string_pretty(self)?;
         std::fs::write(&path, serialized)?;
         Ok(path)
+    }
+}
+
+fn set_key(raw: &str, key: &str, value: &str) -> anyhow::Result<String> {
+    let mut doc: toml_edit::DocumentMut = raw.parse()?;
+    doc[key] = toml_edit::value(value);
+    Ok(doc.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_key_keeps_other_lines_and_comments() {
+        let raw = "# my hosts\nallowed_hosts = [\"a.example\"]\ntts_voice = \"af_sky\"\n";
+        let out = set_key(raw, "tts_voice", "bm_lewis").unwrap();
+        let out = set_key(&out, "stt_model", "parakeet-tdt-0.6b-v3").unwrap();
+        assert!(out.starts_with("# my hosts\nallowed_hosts = [\"a.example\"]\n"));
+
+        let cfg: VoiceConfig = toml::from_str(&out).unwrap();
+        assert_eq!(cfg.tts_voice, "bm_lewis");
+        assert_eq!(cfg.stt_model, "parakeet-tdt-0.6b-v3");
     }
 }

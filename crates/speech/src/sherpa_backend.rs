@@ -357,6 +357,17 @@ impl TtsEngine for KokoroTtsEngine {
         &self.voice_name
     }
 
+    fn with_voice(&self, voice: &str) -> Arc<dyn TtsEngine> {
+        Arc::new(Self {
+            model_id: self.model_id.clone(),
+            voice_name: voice.to_string(),
+            speaker_id: kokoro_speaker_id(voice),
+            speed: self.speed,
+            sample_rate: self.sample_rate,
+            tts: Arc::clone(&self.tts),
+        })
+    }
+
     fn sample_rate(&self) -> u32 {
         self.sample_rate
     }

@@ -1,4 +1,5 @@
 use async_trait::async_trait;
+use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -26,6 +27,8 @@ pub trait SttEngine: Send + Sync {
 pub trait TtsEngine: Send + Sync {
     fn model_id(&self) -> &str;
     fn voice_name(&self) -> &str;
+    /// The same loaded model, speaking with another voice.
+    fn with_voice(&self, voice: &str) -> Arc<dyn TtsEngine>;
     fn sample_rate(&self) -> u32;
 
     /// Streams f32 mono PCM chunks sentence-by-sentence into `pcm_tx`.

@@ -138,11 +138,11 @@ async fn main() -> anyhow::Result<()> {
                 ModelAction::Pull { model } => {
                     if model == "defaults" {
                         for id in DEFAULT_MODEL_IDS {
-                            let path = download_model(&models_dir, id).await?;
+                            let path = download_model(&models_dir, id, |_| {}).await?;
                             println!("Ready: {} -> {}", id, path.display());
                         }
                     } else {
-                        let path = download_model(&models_dir, &model).await?;
+                        let path = download_model(&models_dir, &model, |_| {}).await?;
                         println!("Ready: {} -> {}", model, path.display());
                     }
                 }

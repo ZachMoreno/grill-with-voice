@@ -89,7 +89,9 @@ Install the drop-in companion skill from `skill/grill-with-voice/SKILL.md` into 
 
 Models are downloaded from the [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases) and are not part of this repository; each carries its own upstream license. Kokoro is fetched with `lexicon-en-us.txt`, because sherpa-onnx 2.x no longer phonemizes with espeak-ng.
 
-Switch models via CLI flags or `~/.config/grill-with-voice/config.toml`:
+Pick the speech model and the voice in the page header. Choosing a model that is not installed downloads it (about 450 MB) while the current one keeps working. Picks apply at once and are saved to `config.toml`.
+
+Or set them with CLI flags, which win over the saved picks at startup, or in `~/.config/grill-with-voice/config.toml`:
 
 ```bash
 grill-with-voice serve --stt nemotron-streaming-0.6b-560ms --tts kokoro-en-v0_19 --voice am_michael

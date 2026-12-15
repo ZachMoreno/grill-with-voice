@@ -36,6 +36,7 @@ export function useGrillSocket(): UseGrillWithVoice {
   const send = useCallback((msg: ClientMessage) => {
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
+      setError(null);
       ws.send(JSON.stringify(msg));
     }
   }, []);
