@@ -32,7 +32,7 @@ pub async fn static_handler(uri: Uri) -> Response {
         StatusCode::OK,
         Html(
             "<!doctype html><html><body style='font-family:system-ui;padding:2rem;background:#09090b;color:#f4f4f5'>\
-            <h1>grill-voice daemon is running</h1>\
+            <h1>grill-with-voice daemon is running</h1>\
             <p>The embedded web UI hasn't been built yet. Run:</p>\
             <pre>cd web &amp;&amp; npm install &amp;&amp; npm run build</pre>\
             <p>Or run Vite dev server with <code>cd web &amp;&amp; npm run dev</code>.</p>\

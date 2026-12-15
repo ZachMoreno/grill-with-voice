@@ -756,14 +756,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "grill-voice"
+name = "grill-with-voice"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "grill-voice-daemon",
- "grill-voice-mcp",
- "grill-voice-speech",
+ "grill-with-voice-daemon",
+ "grill-with-voice-mcp",
+ "grill-with-voice-speech",
  "serde_json",
  "tokio",
  "tracing",
@@ -771,14 +771,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "grill-voice-daemon"
+name = "grill-with-voice-daemon"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
  "futures-util",
- "grill-voice-protocol",
- "grill-voice-speech",
+ "grill-with-voice-protocol",
+ "grill-with-voice-speech",
  "mime_guess",
  "rust-embed",
  "serde",
@@ -791,11 +791,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "grill-voice-mcp"
+name = "grill-with-voice-mcp"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "grill-voice-protocol",
+ "grill-with-voice-protocol",
  "reqwest",
  "rmcp",
  "serde",
@@ -805,7 +805,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "grill-voice-protocol"
+name = "grill-with-voice-protocol"
 version = "0.1.0"
 dependencies = [
  "schemars",
@@ -814,7 +814,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "grill-voice-speech"
+name = "grill-with-voice-speech"
 version = "0.1.0"
 dependencies = [
  "anyhow",

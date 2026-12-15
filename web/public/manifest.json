@@ -1,6 +1,6 @@
 {
-  "name": "grill-voice",
-  "short_name": "grill-voice",
+  "name": "grill-with-voice",
+  "short_name": "grill-with-voice",
   "description": "Local conversational voice mode for /grilling and /wayfinder",
   "start_url": "/",
   "display": "standalone",

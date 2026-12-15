@@ -1,5 +1,5 @@
 [package]
-name = "grill-voice-protocol"
+name = "grill-with-voice-protocol"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -132,7 +132,7 @@ async fn fetch_extra_files(target: &Path, id: &str) -> anyhow::Result<()> {
         }
         tracing::info!(model = id, url, "downloading extra file");
         let bytes = reqwest::Client::builder()
-            .user_agent("grill-voice/0.1")
+            .user_agent("grill-with-voice/0.1")
             .build()?
             .get(*url)
             .send()
@@ -165,7 +165,7 @@ pub fn is_installed(models_dir: &Path, spec: &ModelSpec) -> bool {
 
 pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathBuf> {
     let spec = find_model(id)
-        .with_context(|| format!("unknown model id '{id}'. Run `grill-voice models list`"))?;
+        .with_context(|| format!("unknown model id '{id}'. Run `grill-with-voice models list`"))?;
 
     std::fs::create_dir_all(models_dir)?;
     let target = model_path(models_dir, spec);
@@ -177,7 +177,7 @@ pub async fn download_model(models_dir: &Path, id: &str) -> anyhow::Result<PathB
 
     tracing::info!(model = spec.id, url = spec.url, "downloading model");
     let client = reqwest::Client::builder()
-        .user_agent("grill-voice/0.1")
+        .user_agent("grill-with-voice/0.1")
         .build()?;
     let resp = client.get(spec.url).send().await?.error_for_status()?;
     let total_bytes = resp.content_length();

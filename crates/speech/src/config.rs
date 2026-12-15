@@ -79,7 +79,7 @@ impl Default for VoiceConfig {
 
 impl VoiceConfig {
     pub fn project_dirs() -> anyhow::Result<ProjectDirs> {
-        ProjectDirs::from("dev", "grill-voice", "grill-voice")
+        ProjectDirs::from("dev", "grill-with-voice", "grill-with-voice")
             .context("unable to determine platform config/data directories")
     }
 

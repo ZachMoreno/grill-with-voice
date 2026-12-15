@@ -75,7 +75,7 @@ export function App() {
             }`}
           />
           <span className="font-mono text-sm font-semibold tracking-tight">
-            grill-voice
+            grill-with-voice
           </span>
           {snapshot?.runtime && (
             <span className="hidden rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 font-mono text-[11px] text-zinc-400 sm:inline">

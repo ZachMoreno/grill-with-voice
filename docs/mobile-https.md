@@ -2,7 +2,7 @@
 
 Mobile browsers (Android Chrome, iOS Safari) only enable `navigator.mediaDevices.getUserMedia` (microphone) and `navigator.wakeLock` on **secure contexts** (`https://` or `http://localhost`).
 
-`grill-voice serve` binds to `127.0.0.1:4190` by default and stays transport-agnostic. Pick whichever HTTPS bridge fits your setup:
+`grill-with-voice serve` binds to `127.0.0.1:4190` by default and stays transport-agnostic. Pick whichever HTTPS bridge fits your setup:
 
 ## Option 1: Tailscale Serve (Fastest, Zero Cert Setup)
 
@@ -10,7 +10,7 @@ If your workstation and phone are on the same Tailnet:
 
 ```bash
 # Terminal 1: start the local voice daemon, allowing your Tailscale name
-grill-voice serve --allow-host <your-machine>.<your-tailnet>.ts.net
+grill-with-voice serve --allow-host <your-machine>.<your-tailnet>.ts.net
 
 # Terminal 2: expose over automatic Tailnet HTTPS
 tailscale serve https / http://127.0.0.1:4190
@@ -27,7 +27,7 @@ mkcert -install
 mkcert grill.local 192.168.1.50
 ```
 
-Run `grill-voice serve --allow-host 192.168.1.50`, then Caddy in front of it:
+Run `grill-with-voice serve --allow-host 192.168.1.50`, then Caddy in front of it:
 
 ```caddyfile
 https://192.168.1.50:8443 {
@@ -41,7 +41,7 @@ Install the `mkcert` root CA (`rootCA.pem`) on your mobile device so Chrome/Safa
 ## Option 3: Cloudflare Quick Tunnel (Temporary Dev Testing)
 
 ```bash
-grill-voice serve --allow-host <name>.trycloudflare.com
+grill-with-voice serve --allow-host <name>.trycloudflare.com
 cloudflared tunnel --url http://127.0.0.1:4190
 ```
 

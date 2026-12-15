@@ -1,5 +1,5 @@
 [package]
-name = "grill-voice-daemon"
+name = "grill-with-voice-daemon"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,8 +8,8 @@ license.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 futures-util.workspace = true
-grill-voice-protocol.workspace = true
-grill-voice-speech.workspace = true
+grill-with-voice-protocol.workspace = true
+grill-with-voice-speech.workspace = true
 mime_guess.workspace = true
 rust-embed.workspace = true
 serde.workspace = true
