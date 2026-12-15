@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-repository = "https://github.com/your-handle/grill-voice"
+repository = "https://github.com/ZachMoreno/grill-with-voice"
 description = "Local-first voice conversation mode for /grilling, /wayfinder, /grill-me, and /grill-with-docs"
 
 [workspace.dependencies]

@@ -87,11 +87,34 @@ Install the drop-in companion skill from `skill/grilling-voice/SKILL.md` into yo
 | **TTS (Default)** | `kokoro-en-v0_19` | Sentence-streamed | 11 built-in voices (`af_bella`, `am_michael`, `bf_emma`, etc.) |
 | **VAD** | `silero-vad` | Streaming | Silence segmentation for Parakeet chunking & end-of-turn |
 
+Models are downloaded from the [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases) and are not part of this repository; each carries its own upstream license. Kokoro is fetched with `lexicon-en-us.txt`, because sherpa-onnx 2.x no longer phonemizes with espeak-ng.
+
 Switch models via CLI flags or `~/.config/grill-voice/config.toml`:
 
 ```bash
 grill-voice serve --stt nemotron-streaming-0.6b-560ms --tts kokoro-en-v0_19 --voice am_michael
 ```
+
+## Security
+
+The daemon has no login. Anything that can reach it can read the current round, hear your transcripts, and answer for you, and those answers go to your coding agent as decisions. So it keeps other websites out:
+
+* **Loopback only by default.** It binds `127.0.0.1:4190` and answers only to `localhost`, `*.localhost`, `127.0.0.1` and `::1`. Requests with any other `Host` header are refused (HTTP 421), which stops DNS rebinding.
+* **Same-origin only.** A browser request whose `Origin` differs from the address it was sent to is refused (HTTP 403). This covers the WebSocket, which browsers do not protect with CORS.
+
+To reach the daemon through another name (a Tailscale Serve name, or a local HTTPS proxy), allow that name explicitly:
+
+```bash
+grill-voice serve --allow-host my-box.my-tailnet.ts.net
+```
+
+or in `~/.config/grill-voice/config.toml`:
+
+```toml
+allowed_hosts = ["my-box.my-tailnet.ts.net", "grill.example.internal"]
+```
+
+Only expose it to networks you trust (your own tailnet, not a public tunnel). Local processes on the same machine can always reach it.
 
 ## Using on Mobile (Android / iOS)
 

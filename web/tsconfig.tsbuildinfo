@@ -1,1 +1,0 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/audio/AudioEngine.ts","./src/components/MarkdownView.tsx","./src/components/VoiceOrb.tsx","./src/hooks/useGrillSocket.ts"],"version":"5.9.3"}

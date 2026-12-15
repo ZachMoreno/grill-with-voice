@@ -16,7 +16,6 @@ use grill_voice_speech::sentence::{VoiceCommand, detect_local_command};
 use grill_voice_speech::traits::TranscriptEvent;
 use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot};
-use tower_http::cors::CorsLayer;
 
 pub fn build_router(state: Arc<DaemonState>) -> Router {
     Router::new()
@@ -27,7 +26,6 @@ pub fn build_router(state: Arc<DaemonState>) -> Router {
         .route("/api/demo", post(post_demo_round))
         .route("/ws", get(ws_upgrade))
         .fallback(static_handler)
-        .layer(CorsLayer::permissive())
         .with_state(state)
 }
 
