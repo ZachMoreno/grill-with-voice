@@ -1,0 +1,17 @@
+{
+  "name": "grill-voice",
+  "short_name": "grill-voice",
+  "description": "Local conversational voice mode for /grilling and /wayfinder",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

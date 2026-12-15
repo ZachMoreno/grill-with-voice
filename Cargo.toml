@@ -1,0 +1,49 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/protocol",
+    "crates/speech",
+    "crates/daemon",
+    "crates/mcp",
+    "crates/cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/your-handle/grill-voice"
+description = "Local-first voice conversation mode for /grilling, /wayfinder, /grill-me, and /grill-with-docs"
+
+[workspace.dependencies]
+anyhow = "1.0"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws", "macros"] }
+bzip2 = "0.5"
+clap = { version = "4.5", features = ["derive"] }
+directories = "6.0"
+futures-util = "0.3"
+mime_guess = "2.0"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+rmcp = { version = "3.10", features = ["server", "macros", "transport-io"] }
+rust-embed = { version = "8.7", features = ["interpolate-folder-path"] }
+schemars = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sherpa-onnx = "2.0.4"
+tar = "0.4"
+thiserror = "2.0"
+tokio = { version = "1.45", features = ["full"] }
+tokio-util = "0.7"
+toml = "0.8"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ts-rs = { version = "11.0", features = ["serde-compat"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+
+grill-voice-protocol = { path = "crates/protocol" }
+grill-voice-speech = { path = "crates/speech" }
+grill-voice-daemon = { path = "crates/daemon" }
+grill-voice-mcp = { path = "crates/mcp" }
