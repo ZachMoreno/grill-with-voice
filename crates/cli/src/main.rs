@@ -167,7 +167,7 @@ async fn main() -> anyhow::Result<()> {
             });
             println!("{}", serde_json::to_string_pretty(&snippet)?);
             println!("\nNext steps:");
-            println!("  1. Copy skill/grilling-voice/SKILL.md into your agent skills folder.");
+            println!("  1. Copy skill/grill-with-voice/SKILL.md into your agent skills folder.");
             println!("  2. Pull models: grill-with-voice models pull defaults");
             println!("  3. Start daemon: grill-with-voice serve");
         }

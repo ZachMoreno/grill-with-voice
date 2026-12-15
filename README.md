@@ -74,7 +74,7 @@ Add `grill-with-voice` to your coding harness MCP configuration (e.g. Claude Cod
 }
 ```
 
-Install the drop-in companion skill from `skill/grilling-voice/SKILL.md` into your agent's skills directory (e.g. `~/.claude/skills/grilling-voice/SKILL.md` or `.agents/skills/grilling-voice/SKILL.md`).
+Install the drop-in companion skill from `skill/grill-with-voice/SKILL.md` into your agent's skills directory (e.g. `~/.claude/skills/grill-with-voice/SKILL.md` or `.agents/skills/grill-with-voice/SKILL.md`).
 
 ## Supported Voice Models
 
